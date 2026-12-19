@@ -19,6 +19,8 @@ jobs:
     # ready" issue instead of sending a Gmail SMTP notification.
     permissions:
       contents: write
+      actions: write # start the test workflow
+      checks: read # wait for its result
       issues: write
     steps:
       - uses: actions/checkout@v4
@@ -47,10 +49,11 @@ jobs:
       - run: python -m pipeline.score --iso-week "${{ steps.week.outputs.iso_week }}"
       - run: python -m pipeline.filter --iso-week "${{ steps.week.outputs.iso_week }}"
       - run: python -m pipeline.render --target review-packet --iso-week "${{ steps.week.outputs.iso_week }}"
-      - uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: 'data: review packet for ${{ steps.week.outputs.iso_week }}'
-          file_pattern: 'data/ranked/** digest/review/**'
+      - name: Commit to main (tested first)
+        run: scripts/commit_and_push.sh "$MESSAGE" 'data/ranked/**' 'digest/review/**'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: 'data: review packet for ${{ steps.week.outputs.iso_week }}'
       - name: Notify maintainer
         run: python -m pipeline.notify --kind review-packet-ready --iso-week "${{ steps.week.outputs.iso_week }}"
         env:

@@ -6,6 +6,12 @@ the project's pre-launch planning and scaffolding.
 
 ## Unreleased
 
+### Fixed — scheduled workflows can commit to protected `main` again
+- `daily-ingest` and `weekly-review-packet` failed with GH006 because `main`
+  requires the `pytest` check and `git-auto-commit-action` pushes untested
+  commits. `scripts/commit_and_push.sh` now pushes the commit to a temporary
+  branch, runs `test.yml` on it, and moves `main` to it only after it passes.
+
 ### Added — per-issue permalink pages, a pipeline-status dashboard, and a social-share image
 - Direct user request: "more functionality including admin tasks, and
   linkable past issues that can be used in social media marketing." Asked

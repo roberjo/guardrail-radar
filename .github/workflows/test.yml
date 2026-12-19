@@ -6,6 +6,7 @@ name: test
 on:
   push:
   pull_request:
+  workflow_dispatch: # scripts/commit_and_push.sh tests bot commits this way
 
 jobs:
   pytest:

@@ -47,12 +47,15 @@ jobs:
     # just this job; the connector matrix above never needs to write.
     permissions:
       contents: write
+      actions: write # start the test workflow
+      checks: read # wait for its result
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: data/raw/
-      - uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: 'data: daily ingest ${{ github.run_id }}'
-          file_pattern: 'data/raw/**'
+      - name: Commit to main (tested first)
+        run: scripts/commit_and_push.sh "$MESSAGE" 'data/raw/**'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: 'data: daily ingest ${{ github.run_id }}'
